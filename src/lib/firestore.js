@@ -29,3 +29,22 @@ export async function fetchCollection(name, { signal } = {}) {
   const { documents = [] } = await res.json();
   return documents.map((doc) => ({ id: doc.name.split("/").pop(), ...fromFields(doc.fields || {}) }));
 }
+
+// תמונה שהועלתה בעורך (אוסף media), כ-data URL. תמונה לא משתנה אחרי שנשמרה, אז טוענים אותה פעם אחת.
+const mediaRequests = new Map();
+export function fetchMedia(id) {
+  if (!mediaRequests.has(id)) {
+    const request = fetch(`${baseUrl}/projects/${projectId}/databases/(default)/documents/media/${id}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Firestore ${res.status}`);
+        return res.json();
+      })
+      .then((doc) => fromFields(doc.fields).data);
+    request.catch(() => mediaRequests.delete(id));
+    mediaRequests.set(id, request);
+  }
+  return mediaRequests.get(id);
+}
+
+// תמונה שהרגע הועלתה בעורך: כבר יש אותה, לא צריך להוריד אותה שוב
+export const rememberMedia = (id, data) => mediaRequests.set(id, Promise.resolve(data));

@@ -3,20 +3,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PlayCircle, Shield } from "lucide-react";
+import { SiteImage, Text, useContent, useImageSource } from "@/content/ContentContext";
+import { youTubeId } from "@/content/format";
 
-export default function HeroSection({ videoUrl }) {
+export default function HeroSection() {
+  const { content, ui } = useContent();
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const background = useImageSource(content.images.heroBg);
+  const videoId = youTubeId(content.videoUrl);
 
-  // Convert YouTube URL to embed format
-  const getYouTubeEmbedUrl = (url) => {
-    const videoId = url.split('v=')[1]?.split('&')[0];
-    return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
-  };
-
-  const getYouTubeThumbnail = (url) => {
-    const videoId = url.split('v=')[1]?.split('&')[0];
-    return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-  };
+  const playButtonClass =
+    "bg-gold hover:bg-gold-dark text-black font-bold px-6 sm:px-10 py-4 sm:py-5 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 text-base sm:text-lg";
+  const playButtonLabel = (
+    <>
+      <PlayCircle className="h-6 w-6 sm:h-7 sm:w-7 ml-2" />
+      <Text path="hero.videoButton" />
+    </>
+  );
 
   return (
     <section className="relative min-h-screen overflow-hidden flex items-center justify-center bg-[#f5f3ee]">
@@ -24,7 +27,7 @@ export default function HeroSection({ videoUrl }) {
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: `url('/images/hero-bg.webp')`,
+          backgroundImage: background && `url('${background}')`,
         }}
       />
       
@@ -34,6 +37,7 @@ export default function HeroSection({ videoUrl }) {
       <div className="absolute inset-0 bg-gradient-to-t from-[#171310]/85 via-[#171310]/45 to-[#171310]/60"></div>
 
       <div className="relative z-10 container mx-auto px-4 py-6 sm:py-8">
+        {ui && <ui.ImageButton path="images.heroBg" label="החלפת תמונת הרקע" maxSize={1920} className="justify-center mb-5" />}
         {/* Main Content */}
         <div className="flex flex-col gap-8 sm:gap-12">
           {/* Top - Title */}
@@ -41,71 +45,63 @@ export default function HeroSection({ videoUrl }) {
              <div className="flex justify-center items-center mb-6">
                 <Badge variant="outline" className="border-gold text-gold bg-black/30 backdrop-blur-sm px-4 py-2 text-sm sm:text-base">
                   <Shield className="h-4 w-4 sm:h-5 sm:w-5 ml-2" />
-                  אחריות מלאה
+                  <Text path="hero.badge" />
                 </Badge>
               </div>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 sm:mb-6 leading-tight text-shadow-lg">
-              גבאי יזמות • בנייה • שיפוצים
-            </h1>
+            <Text
+              path="hero.title"
+              as="h1"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 sm:mb-6 leading-tight text-shadow-lg"
+            />
             <div className="w-20 sm:w-32 h-1 gold-gradient rounded-full mx-auto mb-6 sm:mb-8"></div>
-            <p className="text-xl sm:text-2xl text-gold font-medium mb-8">
-              איכות ללא פשרות • מקצועיות ללא גבול
-            </p>
+            <Text path="hero.subtitle" as="p" className="text-xl sm:text-2xl text-gold font-medium mb-8" />
           </div>
 
           {/* Video Section */}
           <div className="animate-slide-up mb-8">
             <Card className="bg-[#201b18]/60 backdrop-blur-md border-gold/30 overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.25)]">
               <CardContent className="p-0">
-                {videoUrl ? (
-                  <div className="relative aspect-video">
-                    {!isVideoPlaying ? (
-                      <div className="relative h-full">
-                       <img 
-                         src="/images/hero-video-poster.webp"
-                         alt="תמונה מקדימה של הסרטון"
-                         className="w-full h-full object-cover"
-                       />
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <Button
-                            onClick={() => setIsVideoPlaying(true)}
-                            className="bg-gold hover:bg-gold-dark text-black font-bold px-6 sm:px-10 py-4 sm:py-5 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 text-base sm:text-lg"
-                          >
-                            <PlayCircle className="h-6 w-6 sm:h-7 sm:w-7 ml-2" />
-                            צפה בעבודות שלנו
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <iframe 
-                        className="w-full h-full"
-                        src={getYouTubeEmbedUrl(videoUrl)}
-                        title="סרטון עבודות"
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
+                <div className="relative aspect-video">
+                  {!isVideoPlaying ? (
+                    <div className="relative h-full">
+                      <SiteImage
+                        src={content.images.heroPoster}
+                        alt="תמונה מקדימה של הסרטון"
+                        className="w-full h-full object-cover"
                       />
-                    )}
-                  </div>
-                ) : (
-                  <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src="/images/hero-video-poster.webp"
-                      alt="גבאי יזמות בנייה ושיפוצים"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                      <div className="text-center">
-                        <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2 text-shadow-lg">
-                          תוצאות שמדברות בעד עצמן
-                        </h3>
-                        <p className="text-gold font-semibold text-base sm:text-lg">
-                          עיצוב ושיפוץ ברמה הגבוהה ביותר
-                        </p>
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        {videoId && !ui && (
+                          <Button onClick={() => setIsVideoPlaying(true)} className={playButtonClass}>
+                            {playButtonLabel}
+                          </Button>
+                        )}
+                        {ui && (
+                          <Button asChild className={playButtonClass}>
+                            <div>{playButtonLabel}</div>
+                          </Button>
+                        )}
                       </div>
+                      {ui && (
+                        <div className="absolute top-3 right-3 flex flex-wrap gap-2">
+                          <ui.ImageButton path="images.heroPoster" label="החלפת תמונה" maxSize={1280} />
+                          <ui.EditButton
+                            label="קישור לסרטון"
+                            fields={[{ path: "videoUrl", label: "קישור לסרטון ביוטיוב", type: "youtube" }]}
+                          />
+                        </div>
+                      )}
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <iframe 
+                      className="w-full h-full"
+                      src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`}
+                      title="סרטון עבודות"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -113,15 +109,16 @@ export default function HeroSection({ videoUrl }) {
           {/* Services Content */}
           <div className="animate-fade-in">
             <div className="bg-[#f3ebdf]/10 backdrop-blur-md rounded-xl p-5 sm:p-7 border border-gold/30 hover:border-gold/60 transition-all duration-300 shadow-xl">
-              <h3 className="text-xl sm:text-2xl font-bold text-gold mb-3 sm:mb-4">
-                גבאי מאז שנות ה-90 ועד היום מעטפת מקצועית תחת קורת גג אחת
-              </h3>
-              <p className="text-gray-200 leading-relaxed text-base sm:text-lg mb-4">
-                קבלן רשום המלווה את הפרויקט משלב התכנון ועד הגמר, עם בעלי מקצוע קבועים ופיקוח אישי.
-              </p>
+              <Text path="hero.boxTitle" as="h3" className="text-xl sm:text-2xl font-bold text-gold mb-3 sm:mb-4" />
+              <Text path="hero.boxText" as="p" className="text-gray-200 leading-relaxed text-base sm:text-lg mb-4" />
               <div className="space-y-2 text-gray-200 leading-relaxed text-base sm:text-lg">
-                <p><span className="font-semibold text-gold">בנייה, שיפוצים והרחבות</span><br />שיפוץ דירות, בתים פרטיים, יחידות דיור, הרחבות ותוספות בנייה ברמת גימור גבוהה.</p>
-                <p><span className="font-semibold text-gold">גמר, עיצוב ותשתיות</span><br />ריצוף, איטום, גבס, צבע, אינסטלציה, אלומיניום, דלתות, מטבחים ומערכות מתקדמות.</p>
+                {content.hero.areas.map((area, index) => (
+                  <p key={area.id}>
+                    <Text path={`hero.areas.${index}.title`} className="font-semibold text-gold" />
+                    <br />
+                    <Text path={`hero.areas.${index}.text`} />
+                  </p>
+                ))}
               </div>
             </div>
           </div>

@@ -1,13 +1,50 @@
 rules_version = '2';
 
-// גולשים באתר יכולים רק לקרוא את האוספים הציבוריים.
-// כל הכתיבה נעשית מבוט הטלגרם דרך Admin SDK, שלא כפוף לחוקים האלה.
+// גולשים קוראים בלבד. כותבים רק העורכים של /edit (וגם בוט הטלגרם, דרך Admin SDK שלא כפוף לחוקים).
+// עורך = מי שנכנס עם Google, ויש מסמך באוסף editors שהמזהה שלו הוא כתובת המייל שלו (באותיות קטנות).
+// את האוסף editors משנים רק ידנית, בקונסולה של Firebase.
 // כל אוסף שלא מופיע כאן חסום לגמרי.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function isEditor() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/editors/$(email()));
+    }
+
+    // התוכן של האתר
+    match /site/content {
+      allow read: if true;
+      allow create, update: if isEditor();
+    }
+    match /site/{other} {
+      allow read: if true;
+    }
     match /testimonials/{id} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isEditor();
+    }
+
+    // תמונות שהועלו בעורך. לא משתנות ולא נמחקות, כדי שאפשר יהיה לחזור לגרסה קודמת.
+    match /media/{id} {
+      allow get: if true;
+      allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['data', 'createdAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000;
+    }
+
+    // מה שהיה באתר לפני כל פרסום
+    match /history/{id} {
+      allow read, create: if isEditor();
+    }
+
+    // כל אחד יכול לבדוק רק אם הוא עצמו עורך
+    match /editors/{address} {
+      allow get: if request.auth != null && email() == address;
     }
   }
 }

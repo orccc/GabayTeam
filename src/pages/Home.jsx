@@ -2,19 +2,17 @@ import React from "react";
 import HeroSection from "../components/hero/HeroSection";
 import ServicesGrid from "../components/services/ServicesGrid";
 import WorkGallery from "../components/gallery/WorkGallery";
-import { projects } from "../data/projects";
 import AboutSection from "../components/about/AboutSection";
 import TestimonialsSection from "../components/testimonials/TestimonialsSection";
 import ContactSection from "../components/contact/ContactSection";
 
+// הטקסטים, התמונות והרשימות של כל החלקים: src/content/defaults.js, ומעליהם מה שפורסם מהעורך (/edit)
 export default function Home() {
-  const videoUrl = "https://www.youtube.com/watch?v=G8ElTa3N_9U";
-
   return (
     <div className="min-h-screen">
-      <HeroSection videoUrl={videoUrl} />
+      <HeroSection />
       <ServicesGrid />
-      <WorkGallery projects={projects} />
+      <WorkGallery />
       <AboutSection />
       <TestimonialsSection />
       <ContactSection />

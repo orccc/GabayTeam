@@ -22,20 +22,30 @@ git fetch -q && git status -sb
 
 ## 1. איפה כל דבר נמצא
 
+**התוכן יושב בשתי שכבות:**
+- **`src/content/defaults.js`** – כל הטקסטים, הרשימות והתמונות של האתר, לפי נתיבים כמו `hero.title` או `contact.hours`.
+- **Firestore (`site/content`)** – מה שהלקוח שינה ופרסם בעורך (`/edit`). זה גובר על הקוד, שדה מול שדה. רשימות (שירותים, פרויקטים, פסקאות) מוחלפות בשלמותן.
+
+לכן לפני ששינוי טקסט נעשה בקוד, בודקים אם השדה כבר נערך:
+```bash
+curl -s "https://firestore.googleapis.com/v1/projects/gabayteam-6d556/databases/(default)/documents/site/content"
+```
+- **404, או שהשדה לא מופיע:** משנים ב-`defaults.js`, בתהליך הרגיל.
+- **השדה מופיע:** שינוי בקוד לא ייראה באתר. אומרים למשתמש לשנות בעורך: https://gabayteam.co.il/edit
+
 | מה | קובץ |
 |---|---|
-| טלפון ווואטסאפ | **בשני מקומות:** `src/components/common/FloatingHeader.jsx` (כותרת, `+972`) ו-`src/components/contact/ContactSection.jsx` (מערך `contactMethods`) |
-| כתובת, שעות פעילות, רשתות חברתיות | `src/components/contact/ContactSection.jsx` |
-| כותרת ראשית, סלוגן, תיבת "גבאי מאז שנות ה-90", סרטון | `src/components/hero/HeroSection.jsx` (את הקישור לסרטון: `videoUrl` ב-`src/pages/Home.jsx`) |
-| רשימת השירותים (כותרת, תיאור, אייקון) | `src/components/services/ServicesGrid.jsx` (מערך `services`, אייקונים מ-`lucide-react`) |
-| "מי אנחנו" ותמונת אליהו | `src/components/about/AboutSection.jsx` |
-| המלצות | Firestore דרך בוט הטלגרם – ראה סעיף 6 |
-| פרויקטים לגלריה | `src/data/projects.js` + תמונות – ראה סעיף 5 |
+| טקסטים, שעות, טלפון, רשתות, שירותים, "מי אנחנו" | `src/content/defaults.js` (הטלפון פעם אחת, `phone`, וכל הקישורים נגזרים ממנו) |
+| המלצות | Firestore, אוסף `testimonials` – ראה סעיף 6 |
+| פרויקטים לגלריה | בעורך, או `src/data/projects.js` + תמונות – ראה סעיף 5 |
+| המבנה והעיצוב של כל חלק | `src/components/` (מציגים טקסט עם `<Text path="..." />`, כדי שאפשר יהיה לערוך אותו) |
+| אייקונים לשירותים | `src/components/services/icons.js` |
+| עמוד העריכה | `src/editor/` |
 | לוגו, צבעים, גופן | `src/Layout.jsx` (משתני CSS), `tailwind.config.js` |
 | כותרת הדף, תיאור לגוגל | `index.html` |
 | סדר החלקים בעמוד | `src/pages/Home.jsx` |
 
-אם משהו לא בטבלה, מחפשים את הטקסט עצמו: `grep -rn "הטקסט" src index.html`.
+טקסט חדש באתר: מוסיפים אותו ל-`defaults.js` ומציגים עם `<Text>`. לא כותבים אותו ישירות ב-JSX, כי אז הלקוח לא יוכל לשנות אותו. אחרי שינוי ברכיבים בודקים גם את `/edit` (`npm run dev:emulator`).
 
 ## 2. הכללים של הפרויקט
 
@@ -62,7 +72,7 @@ node .claude/skills/site-update/scripts/check.mjs
 
 ```bash
 firebase hosting:channel:deploy preview --expires 7d --non-interactive
-node .claude/skills/site-update/scripts/verify-deploy.mjs https://gabayteam-6d556--preview-sdue624d.web.app
+node .claude/skills/site-update/scripts/verify-deploy.mjs https://gabayteam-6d556--preview-u5dqdy3t.web.app
 ```
 הערוץ `preview` שומר על אותה כתובת כל עוד הוא לא פג (7 ימים מהפריסה האחרונה). אחרי שהוא פג, הפריסה הבאה יוצרת כתובת חדשה. תמיד משתמשים בכתובת שהפקודה מחזירה (שורת `Channel URL`), ומעדכנים אותה כאן וב-CLAUDE.md. `verify-deploy` מוודא שהכתובת מגישה בדיוק את ה-build המקומי ושכל התמונות נטענות.
 
@@ -102,12 +112,12 @@ node .claude/skills/site-update/scripts/verify-deploy.mjs https://gabayteam.co.i
 
 ## 6. מה לא עובר בסקיל הזה
 
-**המלצות.** המקור הוא Firestore, והן מתעדכנות דרך בוט הטלגרם `@Gabayweb3085bot`. בודקים מה המצב:
+**המלצות.** המקור הוא האוסף `testimonials` ב-Firestore. עורכים אותן ב-`/edit` או בבוט הטלגרם `@Gabayweb3085bot`. בודקים מה המצב:
 ```bash
 curl -s "https://firestore.googleapis.com/v1/projects/gabayteam-6d556/databases/(default)/documents/testimonials?pageSize=1"
 ```
 - **מחזיר `{}`:** האוסף ריק, והאתר מציג את `src/data/testimonials.js`. שינוי שם עובר בתהליך הרגיל.
-- **יש מסמכים:** אומרים למשתמש לעדכן דרך הבוט. שינוי בקובץ ישפיע רק על הגיבוי.
+- **יש מסמכים:** אומרים למשתמש לעדכן בעורך. שינוי בקובץ ישפיע רק על הגיבוי.
 
 **קוד הבוט (`bot/`).** תהליך אחר, בלי preview:
 1. מריצים `cd bot && npm test` ומציגים למשתמש מה השתנה.
@@ -117,4 +127,4 @@ curl -s "https://firestore.googleapis.com/v1/projects/gabayteam-6d556/databases/
 
 בשרת, `gabay-bot.service` הוא הצ'אט של האתר. לא נוגעים בו.
 
-**חוקי Firestore** (`firestore.rules`): אחרי אישור, `firebase deploy --only firestore:rules`. לוקח כמה דקות עד שהם נכנסים לתוקף בכל השרתים, ולכן בודקים עם curl כמה פעמים ברצף לפני שמכריזים שזה עובד.
+**חוקי Firestore** (`firestore.rules`): מריצים `npm run test:rules`, ואחרי אישור `firebase deploy --only firestore:rules`. לוקח כמה דקות עד שהם נכנסים לתוקף בכל השרתים, ולכן בודקים עם curl כמה פעמים ברצף לפני שמכריזים שזה עובד.

@@ -1,0 +1,38 @@
+import {
+  Bath,
+  Camera,
+  DoorOpen,
+  Droplet,
+  Hammer,
+  HardHat,
+  House,
+  Lightbulb,
+  Paintbrush,
+  Palette,
+  Ruler,
+  Settings,
+  Shield,
+  Trees,
+  Wrench,
+  Zap,
+} from "lucide-react";
+
+// האייקונים שאפשר לבחור לשירות. השם נשמר בתוכן, אז לא משנים שם של אייקון קיים.
+export const serviceIcons = {
+  Hammer,
+  Wrench,
+  Droplet,
+  Paintbrush,
+  Palette,
+  Settings,
+  Camera,
+  Zap,
+  DoorOpen,
+  Shield,
+  Lightbulb,
+  Bath,
+  House,
+  HardHat,
+  Ruler,
+  Trees,
+};

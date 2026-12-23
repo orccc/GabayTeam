@@ -1,7 +1,12 @@
 import React from 'react';
 import { Phone } from 'lucide-react';
+import { Text, useContent } from '@/content/ContentContext';
+import { phoneInternational } from '@/content/format';
 
 export default function FloatingHeader({ logoUrl }) {
+  const { content } = useContent();
+  const phone = phoneInternational(content.phone);
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#1d1b18] shadow-[0_10px_30px_rgba(36,28,18,0.18)] rtl">
       <div className="container mx-auto px-4 sm:px-6 py-2">
@@ -18,7 +23,7 @@ export default function FloatingHeader({ logoUrl }) {
           {/* פרטי קשר */}
           <div className="flex items-center gap-2 sm:gap-4">
             <a 
-              href="https://wa.me/972525549546?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%A0%D7%95%D7%A1%D7%A4%D7%99%D7%9D%20%D7%A2%D7%9C%20%D7%A9%D7%99%D7%A4%D7%95%D7%A5%20%D7%94%D7%91%D7%99%D7%AA." 
+              href={`https://wa.me/${phone}?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%A0%D7%95%D7%A1%D7%A4%D7%99%D7%9D%20%D7%A2%D7%9C%20%D7%A9%D7%99%D7%A4%D7%95%D7%A5%20%D7%94%D7%91%D7%99%D7%AA.`} 
               target="_blank" 
               rel="noopener noreferrer"
               className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-green-500 hover:bg-green-600 transition-colors"
@@ -29,11 +34,11 @@ export default function FloatingHeader({ logoUrl }) {
               </svg>
             </a>
             <a 
-              href="tel:+972525549546"
+              href={`tel:+${phone}`}
               className="flex items-center gap-2 px-3 py-2 rounded-full text-gold bg-black-light/50 border border-gold/30 hover:bg-gold hover:text-black transition-all duration-300"
             >
               <Phone className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span className="font-semibold text-sm sm:text-base">052-554-9546</span>
+              <Text path="phone" className="font-semibold text-sm sm:text-base" />
             </a>
           </div>
         </div>

@@ -11,6 +11,19 @@
 4. הצגת התוצאה למשתמש.
 5. רק אחרי אישור מפורש: פריסה לאתר החי, אימות, commit ו-push.
 
+## עורך ויזואלי ללקוח: `/edit` (23.12.2026)
+**באוויר** (החוקים והאתר נפרסו, כניסה עם Google מופעלת, שני עורכים רשומים). כניסה ופרסום עם חשבון אמיתי: ממתין לבדיקה של המשתמש.
+
+הלקוח מקבל קישור (https://gabayteam.co.il/edit), נכנס עם Google, רואה את האתר עצמו, לוחץ על טקסט או תמונה, משנה ולוחץ "פרסום". השינוי באתר מיד, בלי build ובלי פריסה.
+- **תוכן:** `src/content/defaults.js` הוא ברירת המחדל, ומעליו `site/content` ב-Firestore (רק מה ששונה). `tree.js` ממזג ומשווה. הרכיבים קוראים דרך `useContent()`, `<Text path>` ו-`<SiteImage>`.
+- **עריכה:** `src/editor/` נטען רק ב-`/edit` (Firebase Auth + Firestore SDK), והאתר עצמו נשאר בלי SDK. כלי העריכה מגיעים לרכיבים דרך `ui` ב-context; באתר הרגיל `ui` הוא null.
+- **אוספים:** `site`, `testimonials` (משותף עם הבוט), `media` (תמונות כ-data URL עד ~700KB, לא נמחקות), `history` (המצב לפני כל פרסום, בשביל "גרסאות קודמות"), `editors`.
+- **הרשאות:** עורך הוא מי שיש לו מסמך ב-`editors` שהמזהה שלו הוא המייל שלו באותיות קטנות. מוסיפים ידנית בקונסולה. לא כותבים מיילים בקוד, הריפו ציבורי.
+- **הגדרות Firebase** מגיעות מ-`/__/firebase/init.json` (Hosting מגיש אוטומטית), אז העורך לא עובד ב-`npm run dev` רגיל. לבדיקה מקומית: `firebase emulators:start --only firestore,auth --project demo-gabay` ו-`npm run dev:emulator`.
+- **בדיקת החוקים:** `npm run test:rules` (33 מקרים).
+- **מדריך ללקוח:** `docs/editor-guide.md`.
+- הענף `chatgpt-editing` (עריכה דרך ChatGPT ו-GitHub Actions) לא מוזג ולא הופעל. העורך בא במקומו.
+
 ## סטאק ופקודות
 - React 18 + Vite + Tailwind + shadcn/ui, עמוד יחיד (`src/pages/Home.jsx`).
 - Firebase project: `gabayteam-6d556` (מוגדר ב-`.firebaserc`), hosting מגיש את `dist`. האתר החי: https://gabayteam.co.il (וגם `gabayteam-6d556.web.app`).
@@ -25,8 +38,8 @@
 
 ## מבנה
 - `src/pages/Home.jsx` מרכיב: Hero, ServicesGrid, WorkGallery, AboutSection, TestimonialsSection, ContactSection.
-- ההמלצות: `TestimonialsSection.jsx` קורא את האוסף `testimonials` מ-Firestore דרך REST (`src/lib/firestore.js`, בלי SDK) וממיין לפי `order`. אם האוסף ריק או שהטעינה נכשלה, מוצגות ההמלצות המקוריות מ-`src/data/testimonials.js`. שדות: name, rating, testimonial, image (נתיב או data URL), videoUrl (יוטיוב), order.
-- `firestore.rules`: קריאה ציבורית ל-`testimonials` בלבד, אין כתיבה מהדפדפן. כל אוסף חדש שהאתר קורא צריך להיפתח שם.
+- ההמלצות: נטענות מהאוסף `testimonials` ב-Firestore דרך REST (`src/content/load.js`, `src/lib/firestore.js`, בלי SDK) וממוינות לפי `order`. אם האוסף ריק או שהטעינה נכשלה, מוצגות ההמלצות המקוריות מ-`src/data/testimonials.js`. שדות: name, rating, testimonial, image (נתיב או data URL), videoUrl (יוטיוב), order.
+- `firestore.rules`: קריאה ציבורית לתוכן, כתיבה רק לעורכים מורשים (ראה "עורך ויזואלי"). כל אוסף חדש שהאתר קורא צריך להיפתח שם.
 - בוט טלגרם: `bot/` (חבילה נפרדת, Node + grammY, long polling). פירוט והוראות התקנה ב-`bot/README.md`. מבנה: `bot.js` (הרשאות, תפריט), `testimonials.js` (המסכים), `db.js` (Firestore), `images.js` (תמונות).
 - גלריית פרויקטים: `src/components/gallery/WorkGallery.jsx`, הנתונים ב-`src/data/projects.js`. מוסתרת כל עוד המערך ריק. אין להשתמש בתמונות סטוק כ"עבודות שביצענו".
 - תמונות: המקורות ב-`assets/originals/` (לא עולים לאתר), הגרסאות שמוגשות הן WebP ב-`public/images/` (נוצרות בסקריפט, לא עורכים ידנית). הגדלים מוגדרים ברשימה `siteImages` בתוך `scripts/optimize-images.mjs`.
@@ -39,7 +52,7 @@
 - האתר ציבורי: אין התחברות ואין שום תלות ב-Base44 (קוד, חבילות `@base44/*` והפלאגין של Vite הוסרו).
 - התוכנית ארוכת הטווח: הלקוח יעדכן תוכן (המלצות, תמונות פרויקטים, שעות) דרך בוט טלגרם, לא דרך קוד.
 - הבוט רץ על שרת Hetzner של המשתמש (`berber@2.29.53.208`, Ubuntu, 1GB; זה גם השרת של הצ'אט), כשירות systemd של המשתמש `gabay-content-bot`. ל-berber אין sudo בלי סיסמה, אז הכול מותקן בתוך הבית שלו (Node ב-`~/.local/node`, הקוד ב-`~/GabayTeam`). **`gabay-bot.service` שם הוא הצ'אט של האתר – לא לגעת.** פרטים ב-`bot/README.md`. כי הבוט לא על Cloud Functions, **אין צורך בתוכנית Blaze**. Firestore בתוכנית החינמית. הבוט כותב עם service account בהרשאת Cloud Datastore User בלבד. הגישה מוגבלת למזהי טלגרם ב-`ADMIN_IDS`.
-- אין Firebase Storage (בפרויקט חדש הוא דורש Blaze). תמונת לקוח בהמלצה נשמרת כ-data URL (עיגול 160px, כ-5KB) בתוך המסמך. לתמונות של גלריית הפרויקטים (גדולות) יידרש פתרון אחר, למשל הגשה מהשרת.
+- אין Firebase Storage (בפרויקט חדש הוא דורש Blaze). תמונת לקוח בהמלצה נשמרת כ-data URL (עיגול 160px, כ-5KB) בתוך המסמך. תמונות גדולות (גלריה, רקע) מוקטנות בדפדפן ונשמרות כל אחת במסמך משלה באוסף `media`.
 
 ## מה נעשה (commit `78302db` על `main`, נדחף ל-GitHub ונפרס לאתר החי ב-27.10.2026)
 - הוסר טופס "השאר פרטים" ו-`base44.integrations.SendEmail` מ-ContactSection.
@@ -54,7 +67,7 @@
 ## מה נשאר – לפי סדר
 1. להחליף את רקע הפתיח (סטוק Unsplash, `assets/originals/hero-bg.jpg`) בתמונה אמיתית של פרויקט: לשים את המקור באותו שם ולהריץ את הסקריפט.
 2. להוסיף פרויקטים אמיתיים ל-`src/data/projects.js` (בקשה מהמשתמש: תמונות + כותרת + קטגוריה).
-3. אחרי 1-2: שוב preview channel (https://gabayteam-6d556--preview-sdue624d.web.app, בתוקף עד 25.11.2026; פריסה חוזרת לפני שהוא פג שומרת על הכתובת, ואחרי שפג נוצרת כתובת חדשה), בדיקה בטלפון, commit, ופריסה לאתר החי באישור המשתמש.
+3. אחרי 1-2: שוב preview channel (https://gabayteam-6d556--preview-u5dqdy3t.web.app, בתוקף עד 30.12.2026; פריסה חוזרת לפני שהוא פג שומרת על הכתובת, ואחרי שפג נוצרת כתובת חדשה), בדיקה בטלפון, commit, ופריסה לאתר החי באישור המשתמש.
 4. בוט ההמלצות: הקוד ב-commit `a21d92b` (נדחף), ומותקן בשרת ב-27.10.2026 (Node 24, שירותי משתמש מופעלים, מחכה לטוקן). להפעלה:
    - ✅ הטוקן ו-`ADMIN_IDS` (המשתמש) מוגדרים ב-`~/GabayTeam/bot/.env`. הבוט: `@Gabayweb3085bot`, רץ בשרת.
    - תוקן (`5888f7f`): בלי קובץ service account, ספריית Firestore זרקה שגיאה כפולה שהפילה את Node, והלחיצה נשלחה שוב בכל הפעלה (לולאה של 52 קריסות). עכשיו הבוט עונה שחסרה גישה ולא נופל.

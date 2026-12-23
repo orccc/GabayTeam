@@ -1,42 +1,36 @@
 import React from "react";
+import { SiteImage, Text, useContent } from "@/content/ContentContext";
 
 export default function AboutSection() {
+  const { content, ui } = useContent();
+
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-[#f5f3ee]">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-black mb-4 sm:mb-6">
-            מי אנחנו
-          </h2>
+          <Text path="about.title" as="h2" className="text-3xl sm:text-4xl md:text-5xl font-bold text-black mb-4 sm:mb-6" />
           <div className="w-16 sm:w-24 h-1 gold-gradient rounded-full mx-auto mb-6 sm:mb-8"></div>
-          <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-            היכרות עם אליהו גבאי וקבוצת גבאי בשטח הבנייה והשיפוצים.
-          </p>
+          <Text path="about.subtitle" as="p" className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4" />
         </div>
 
         <div className="grid gap-8 lg:grid-cols-2 items-center">
-          <div className="rounded-3xl overflow-hidden shadow-xl">
-            <img
-              src="/images/eli-gabay.webp"
+          <div className="relative rounded-3xl overflow-hidden shadow-xl">
+            <SiteImage
+              src={content.images.about}
               alt="אליהו גבאי" 
               className="w-full h-full object-cover min-h-[320px]"
             />
+            {ui && <ui.ImageButton path="images.about" label="החלפת תמונה" maxSize={1200} className="absolute top-4 right-4" />}
           </div>
 
           <div className="text-gray-700 leading-relaxed space-y-6 text-base sm:text-lg">
-            <p>נעים להכיר, אליהו גבאי – קבוצת גבאי</p>
-            <p>
-              שמי אליהו גבאי, ובענף הבנייה והשיפוצים אני מביא איתי ניסיון מעשי עשיר של למעלה מ-15 שנה בשטח. לאורך השנים, ליוויתי אינספור לקוחות בדרך להגשמת החזון שלהם – משיפוץ דירות קומפלט ברמת גימור פרימיום ועד לשדרוג חללים מסחריים מורכבים.
-            </p>
-            <p>
-              הניסיון הרב שלי לימד אותי שהפרטים הקטנים הם אלו שעושים את ההבדל הגדול. לכן, אנו בקבוצת גבאי עובדים אך ורק עם אנשי המקצוע המובילים בתחומם, בוחרים בקפידה את חומרי הגלם הטובים ביותר, ומבצעים בקרת איכות מחמירה בכל שלב ושלב בפרויקט.
-            </p>
-            <p>
-              אני מאמין שפרויקט מוצלח באמת מתחיל קודם כל באמון, שקיפות ויחסי אנוש. המטרה שלי היא להפוך את תהליך השיפוץ – שרבים חוששים ממנו – לחוויה שקטה, בטוחה ומסודרת. החל משלב התכנון, דרך עבודות השטח ועד למסירת המפתח – אנו מתחייבים לספק לכם שקט נפשי מלא, שקיפות תקציבית ועמידה מדויקת בלוחות הזמנים ללא תירוצים.
-            </p>
-            <p>
-              אני מזמין אתכם להפקיד את הנכס שלכם בידיים המקצועיות והבטוחות ביותר, וליהנות מסטנדרט חדש של איכות ותוצאה שלא פחות ממושלמת.
-            </p>
+            {content.about.paragraphs.map((paragraph, index) => (
+              <div key={paragraph.id} className="relative">
+                <Text path={`about.paragraphs.${index}.text`} as="p" multiline />
+                {ui && <ui.ItemTools path="about.paragraphs" index={index} label="הפסקה" />}
+              </div>
+            ))}
+            {ui && <ui.AddTile path="about.paragraphs" label="הוספת פסקה" item={{ text: "כתבו כאן פסקה חדשה" }} compact />}
           </div>
         </div>
       </div>

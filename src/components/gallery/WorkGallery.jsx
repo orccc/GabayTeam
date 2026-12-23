@@ -2,10 +2,29 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { SiteImage, Text, useContent } from "@/content/ContentContext";
 
 const ALL = "הכל";
 
-export default function WorkGallery({ projects = [] }) {
+// באתר כל כרטיס הוא כפתור שפותח את התמונות; בעורך יש עליו כפתורי עריכה, אז הוא לא יכול להיות כפתור בעצמו
+function ProjectCard({ project, onOpen, children }) {
+  const { ui } = useContent();
+  if (ui) return <div className="group relative text-right rounded-xl">{children}</div>;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`פתח את הפרויקט ${project.title}`}
+      className="group text-right rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+    >
+      {children}
+    </button>
+  );
+}
+
+export default function WorkGallery() {
+  const { content, ui } = useContent();
+  const projects = content.gallery.items;
   const [category, setCategory] = useState(ALL);
   const [open, setOpen] = useState(null); // { project, index }
   const [touchStartX, setTouchStartX] = useState(null);
@@ -47,7 +66,8 @@ export default function WorkGallery({ projects = [] }) {
     };
   }, [isOpen, close, step]);
 
-  if (valid.length === 0) return null;
+  // בעורך מציגים גם גלריה ריקה, כדי שיהיה איפה להוסיף פרויקט
+  if (valid.length === 0 && !ui) return null;
 
   const current = open ? open.project : null;
   const multi = current ? current.images.length > 1 : false;
@@ -64,13 +84,9 @@ export default function WorkGallery({ projects = [] }) {
     <section id="gallery" className="py-12 sm:py-16 lg:py-20 bg-[#f5f3ee]">
       <div className="container mx-auto px-4">
         <div className="text-center mb-8 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-black mb-4 sm:mb-6">
-            גלריית עבודות
-          </h2>
+          <Text path="gallery.title" as="h2" className="text-3xl sm:text-4xl md:text-5xl font-bold text-black mb-4 sm:mb-6" />
           <div className="w-16 sm:w-24 h-1 gold-gradient rounded-full mx-auto mb-6 sm:mb-8"></div>
-          <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-            צפו בחלק מהעבודות שביצענו עבור לקוחותינו
-          </p>
+          <Text path="gallery.subtitle" as="p" className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4" />
         </div>
 
         {categories.length > 2 && (
@@ -96,16 +112,10 @@ export default function WorkGallery({ projects = [] }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {visible.map((project) => (
-            <button
-              key={project.id || project.title}
-              type="button"
-              onClick={() => setOpen({ project, index: 0 })}
-              aria-label={`פתח את הפרויקט ${project.title}`}
-              className="group text-right rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-            >
+            <ProjectCard key={project.id || project.title} project={project} onOpen={() => setOpen({ project, index: 0 })}>
               <Card className="overflow-hidden h-full hover:shadow-gold transition-all duration-300 border-0 bg-[#faf7f3]">
                 <div className="relative overflow-hidden aspect-[4/3]">
-                  <img
+                  <SiteImage
                     src={project.images[0]}
                     alt={project.title}
                     loading="lazy"
@@ -137,8 +147,15 @@ export default function WorkGallery({ projects = [] }) {
                   )}
                 </CardContent>
               </Card>
-            </button>
+              {ui && (
+                <>
+                  <ui.ItemTools path="gallery.items" index={projects.indexOf(project)} label={project.title} />
+                  <ui.ProjectButton index={projects.indexOf(project)} />
+                </>
+              )}
+            </ProjectCard>
           ))}
+          {ui && <ui.ProjectButton />}
         </div>
       </div>
 
@@ -153,7 +170,7 @@ export default function WorkGallery({ projects = [] }) {
           onTouchEnd={onTouchEnd}
         >
           <div className="relative w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <img
+            <SiteImage
               key={current.images[open.index]}
               src={current.images[open.index]}
               alt={`${current.title} - תמונה ${open.index + 1}`}

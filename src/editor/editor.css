@@ -1,0 +1,32 @@
+/* סימון של מה שאפשר לערוך בעמוד /edit */
+.site-editor .editor-text {
+  outline: 1px dashed rgba(212, 175, 55, 0.75);
+  outline-offset: 4px;
+  border-radius: 3px;
+  cursor: text;
+  min-width: 1ch;
+}
+
+.site-editor .editor-text:hover {
+  background-color: rgba(212, 175, 55, 0.16);
+}
+
+.site-editor .editor-text:focus {
+  outline: 2px solid #d4af37;
+  background-color: rgba(212, 175, 55, 0.16);
+}
+
+/* בזמן עריכה כרטיסים לא קופצים ולא נעלמים מתחת לעכבר */
+.site-editor .group:hover {
+  transform: none;
+}
+
+.site-editor .animate-fade-in,
+.site-editor .animate-slide-up {
+  animation: none;
+}
+
+/* כפתור הצ'אט של האתר מסתיר את סרגל העריכה */
+body.is-editing > :not(#root) {
+  display: none !important;
+}
