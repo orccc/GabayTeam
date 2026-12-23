@@ -8,6 +8,7 @@ export const defaultContent = {
   phone: "052-554-9546",
   videoUrl: "https://www.youtube.com/watch?v=G8ElTa3N_9U",
   images: {
+    logo: "/images/logo.webp",
     heroBg: "/images/hero-bg.webp",
     heroPoster: "/images/hero-video-poster.webp",
     about: "/images/eli-gabay.webp",

@@ -235,7 +235,7 @@ function EditButton({ label, fields, className = "" }) {
 }
 
 // בחירת קובץ, הקטנה בדפדפן, והעברה הלאה כ-data URL
-function FileInput({ maxSize, square, multiple, onImages, onError, children, className }) {
+function FileInput({ maxSize, square, multiple, onImages, onError, children, className, ariaLabel }) {
   const [busy, setBusy] = useState(false);
   const onChange = async (event) => {
     const files = [...event.target.files];
@@ -254,16 +254,41 @@ function FileInput({ maxSize, square, multiple, onImages, onError, children, cla
   };
   return (
     <label className={`${className} focus-within:ring-2 focus-within:ring-[#D4AF37]`}>
-      <input type="file" accept="image/*" multiple={multiple} className="sr-only" onChange={onChange} />
+      <input type="file" accept="image/*" aria-label={ariaLabel} multiple={multiple} className="sr-only" onChange={onChange} />
       {busy ? "רגע…" : children}
     </label>
   );
 }
 
-function ImageButton({ path, label, maxSize, square = false, removable = false, className = "" }) {
+// cover: כל התמונה היא הכפתור (ללוגו, שאין לידו מקום לכפתור עם טקסט)
+function ImageButton({ path, label, maxSize, square = false, removable = false, cover = false, className = "" }) {
   const { content, set } = useContent();
   const [error, setError] = useState("");
   const hasImage = Boolean(getPath(content, path));
+
+  if (cover) {
+    return (
+      <>
+        <FileInput
+          className="absolute -inset-1 flex cursor-pointer items-end justify-center rounded-md border border-dashed border-[#D4AF37] hover:bg-[#D4AF37]/20"
+          ariaLabel={label}
+          maxSize={maxSize}
+          onError={setError}
+          onImages={([image]) => {
+            setError("");
+            set(path, image);
+          }}
+        >
+          <span className="-mb-2.5 flex items-center gap-1 rounded-full border border-[#D4AF37] bg-white px-2 text-xs font-semibold leading-5 text-black shadow">
+            <Pencil className="h-3 w-3" />
+            החלפה
+          </span>
+        </FileInput>
+        {error && <span role="alert" className="absolute right-0 top-full mt-4 w-56 rounded bg-red-700 px-2 py-1 text-sm text-white">{error}</span>}
+      </>
+    );
+  }
+
   return (
     <div className={`${className} flex flex-wrap items-center gap-2`}>
       <FileInput

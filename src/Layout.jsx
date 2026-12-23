@@ -2,8 +2,6 @@ import React from "react";
 import FloatingHeader from './components/common/FloatingHeader';
 
 export default function Layout({ children, currentPageName }) {
-  const logoUrl = "/images/logo.webp";
-
   return (
     <div style={{
       '--gold': '#D4AF37',
@@ -89,7 +87,7 @@ export default function Layout({ children, currentPageName }) {
       `}</style>
       
       <div className="min-h-screen page-shell rtl">
-        <FloatingHeader logoUrl={logoUrl} />
+        <FloatingHeader />
         <main className="pt-20 sm:pt-24">
           {children}
         </main>

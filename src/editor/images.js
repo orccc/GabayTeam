@@ -7,17 +7,20 @@ const ATTEMPTS = [
   { scale: 0.5, quality: 0.6 },
 ];
 
+const UNREADABLE = "הקובץ הזה לא נפתח כתמונה. נסו תמונה אחרת (JPG או PNG).";
+
 function readImage(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
       URL.revokeObjectURL(url);
-      resolve(image);
+      if (image.naturalWidth && image.naturalHeight) resolve(image);
+      else reject(new Error(UNREADABLE));
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("הקובץ הזה לא נפתח כתמונה. נסו תמונה אחרת (JPG או PNG)."));
+      reject(new Error(UNREADABLE));
     };
     image.src = url;
   });
@@ -37,8 +40,9 @@ export async function fileToDataUrl(file, { maxSize, square = false }) {
     canvas.height = Math.round(height * fit * scale);
     canvas.getContext("2d").drawImage(image, left, 0, width, height, 0, 0, canvas.width, canvas.height);
     let result = canvas.toDataURL("image/webp", quality);
-    // ספארי לא תמיד יודע לייצר WebP ומחזיר PNG כבד
-    if (!result.startsWith("data:image/webp")) result = canvas.toDataURL("image/jpeg", quality);
+    // ספארי לא תמיד יודע לייצר WebP ומחזיר PNG. תמונה קטנה (לוגו) נשארת PNG, כי JPEG הופך רקע שקוף לשחור;
+    // צילום גדול עובר ל-JPEG, כי כ-PNG הוא כבד מדי.
+    if (!result.startsWith("data:image/webp") && maxSize > 600) result = canvas.toDataURL("image/jpeg", quality);
     if (result.length < MAX_LENGTH) return result;
   }
   throw new Error("התמונה גדולה מדי. נסו תמונה אחרת.");

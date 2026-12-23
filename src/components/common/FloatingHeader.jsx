@@ -1,10 +1,10 @@
 import React from 'react';
 import { Phone } from 'lucide-react';
-import { Text, useContent } from '@/content/ContentContext';
+import { SiteImage, Text, useContent } from '@/content/ContentContext';
 import { phoneInternational } from '@/content/format';
 
-export default function FloatingHeader({ logoUrl }) {
-  const { content } = useContent();
+export default function FloatingHeader() {
+  const { content, ui } = useContent();
   const phone = phoneInternational(content.phone);
 
   return (
@@ -12,13 +12,17 @@ export default function FloatingHeader({ logoUrl }) {
       <div className="container mx-auto px-4 sm:px-6 py-2">
         <div className="flex justify-between items-center">
           {/* לוגו */}
-          <a href="#" aria-label="חזרה לדף הבית">
-            <img 
-              src={logoUrl} 
-              alt="לוגו החברה" 
-              className="h-12 sm:h-16 w-auto object-contain"
-            />
-          </a>
+          <div className="relative">
+            <a href="#" aria-label="חזרה לדף הבית" className="block">
+              {/* הרוחב מוגבל כדי שלוגו רחב לא ידחוף את הטלפון בנייד */}
+              <SiteImage 
+                src={content.images.logo} 
+                alt="לוגו החברה" 
+                className="h-12 sm:h-16 w-auto max-w-[8rem] sm:max-w-[16rem] object-contain"
+              />
+            </a>
+            {ui && <ui.ImageButton path="images.logo" label="החלפת הלוגו" maxSize={512} cover />}
+          </div>
 
           {/* פרטי קשר */}
           <div className="flex items-center gap-2 sm:gap-4">
